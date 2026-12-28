@@ -20,7 +20,10 @@ LXC or VM (10.77.0.x) -> vmbr1 (10.77.0.1) -> Proxmox NAT -> Wi-Fi -> router
 
 ## 2. Connect a QEMU VM
 
-1. Set IPv4 **inside the guest OS**.  `vi /etc/network/interfaces` and update
+1. Open the VM's **Hardware → Network Device → Edit**
+- **Bridge** to `vmbr1`.
+
+2. Set IPv4 **inside the guest OS**. `vi /etc/network/interfaces` and update
 ```ini
 auto lo
 iface lo inet loopback
@@ -32,12 +35,21 @@ iface eth0 inet static
     gateway 10.77.0.1
 ```
 
-2. Open the VM's **Console**. Under **Hardware → Network Device → Edit**
-- **Bridge** to `vmbr1`.
-
-
-3. Run these **inside the guest**:
+3. Set DNS **inside the guest**. Without a nameserver, IP connectivity can work while `apk` / `apt` still fail:
 ```bash
+echo "nameserver 1.1.1.1" > /etc/resolv.conf
+```
+
+4. Apply the network config **inside the guest**:
+```bash
+rc-service networking restart
+# or:
+ifdown eth0; ifup eth0
+```
+
+5. Run these **inside the guest**:
+```bash
+ping -c 2 -W 2 10.77.0.1
 curl --noproxy '*' -4 -I --max-time 5 http://1.1.1.1/
 curl --noproxy '*' -4 -I --max-time 10 https://example.com/
 ```
