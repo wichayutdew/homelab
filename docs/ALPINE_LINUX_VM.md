@@ -13,6 +13,24 @@
 9. run `apk add tailscale@edge docker docker-cli-compose`
 10. add [SSH auth](SSH_AUTH.md)
 
+## Manual network over vmbr1
+
+During `setup-alpine`, when not using DHCP. Bridge must be `vmbr1` — see [guest Wi-Fi](PROXMOX_GUEST_WIFI.md).
+
+1. When asking whether to do manual edit type `y` and edit the file as below
+```ini
+auto lo
+iface lo inet loopback
+iface lo inet6 loopback
+
+auto eth0
+iface eth0 inet static
+    address 10.77.0.22/24 << select free address
+    gateway 10.77.0.1
+```
+2. DNS domain name → leave blank (Enter)
+3. DNS nameserver(s) → `1.1.1.1` << enter only the IP, not the word `nameserver`
+
 ## Useful command
 
     ```bash
